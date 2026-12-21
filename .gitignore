@@ -1,0 +1,15 @@
+# data, embeddings and script outputs
+data/
+embeddings/
+outputs/
+*.npz
+*.npy
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+
+# local secrets
+.env
