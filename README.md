@@ -4,12 +4,12 @@ Code for the WSDM 2027 short paper *Agents Repeat Themselves: Training-Free Usag
 
 An LLM agent picks the few tools that a request needs from a large catalog. A deployed agent also keeps a usage log of the requests it served and the tools it called for each of them. UsageMem uses this log as memory and needs no training.
 
-For a new request, UsageMem takes the most similar logged requests and solves a small kernel ridge regression over them in closed form. Near-duplicate logged requests then share one weight instead of voting many times. The weights are read in four ways and fused:
+For a new request, UsageMem takes the most similar logged requests and solves a small kernel ridge regression over them in closed form. Near-duplicate logged requests then share one weight instead of voting many times. Tools are scored by four read-outs, which are fused into one ranking:
 
 - **tool**: each tool receives the weight of the neighbors that called it;
 - **set**: each logged tool set receives the weight of its neighbors, and a tool is scored by its strongest set;
 - **clause**: the same regression over the clauses of logged requests, for requests that combine several needs;
-- **document**: the similarity between the request and each tool description.
+- **document**: the similarity between the request and each tool description, for tools that are rare in the log.
 
 The support of the strongest logged set is a confidence score. When it is low, an LLM can reorder the top candidates with the nearest logged requests as examples, and the two orders are merged.
 

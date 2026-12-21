@@ -92,15 +92,18 @@ class CachedClient:
         return rec["text"]
 
 
-def openai_compatible(model, base_url=None, api_key_env="OPENAI_API_KEY", max_tokens=512):
-    """Chat completion through any OpenAI-compatible endpoint."""
+def openai_compatible(model, base_url=None, api_key_env="OPENAI_API_KEY", max_tokens=3000):
+    """Chat completion through the OpenAI API or, with ``base_url``, any compatible endpoint."""
     from openai import OpenAI
 
     client = OpenAI(api_key=os.environ[api_key_env], base_url=base_url)
+    if base_url is None:
+        options = {"max_completion_tokens": max_tokens}
+    else:
+        options = {"max_tokens": max_tokens, "temperature": 0}
 
     def complete(prompt):
-        out = client.chat.completions.create(model=model, temperature=0, max_tokens=max_tokens,
-                                             messages=[{"role": "user", "content": prompt}])
+        out = client.chat.completions.create(model=model, messages=[{"role": "user", "content": prompt}], **options)
         usage = out.usage
         return {"text": out.choices[0].message.content or "",
                 "input_tokens": getattr(usage, "prompt_tokens", 0) or 0,
@@ -109,14 +112,14 @@ def openai_compatible(model, base_url=None, api_key_env="OPENAI_API_KEY", max_to
     return complete
 
 
-def anthropic_messages(model, api_key_env="ANTHROPIC_API_KEY", max_tokens=512):
+def anthropic_messages(model, api_key_env="ANTHROPIC_API_KEY", max_tokens=3000):
     """Chat completion through the Anthropic Messages API."""
     import anthropic
 
     client = anthropic.Anthropic(api_key=os.environ[api_key_env])
 
     def complete(prompt):
-        out = client.messages.create(model=model, max_tokens=max_tokens, temperature=0,
+        out = client.messages.create(model=model, max_tokens=max_tokens,
                                      messages=[{"role": "user", "content": prompt}])
         return {"text": "".join(block.text for block in out.content if getattr(block, "type", "") == "text"),
                 "input_tokens": out.usage.input_tokens, "output_tokens": out.usage.output_tokens}

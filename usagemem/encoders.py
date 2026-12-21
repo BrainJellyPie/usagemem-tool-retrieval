@@ -17,7 +17,8 @@ def _normalize(x):
     return x / np.maximum(np.linalg.norm(x, axis=1, keepdims=True), 1e-12)
 
 
-def openai_encoder(model="text-embedding-3-small", api_key_env="OPENAI_API_KEY", batch_size=256, max_chars=8000):
+def openai_encoder(model="text-embedding-3-small", dimensions=512, api_key_env="OPENAI_API_KEY", batch_size=256,
+                   max_chars=8000):
     """Embeddings from the OpenAI API. The key is read from an environment variable."""
     from openai import OpenAI
 
@@ -27,7 +28,7 @@ def openai_encoder(model="text-embedding-3-small", api_key_env="OPENAI_API_KEY",
         out = []
         for s in range(0, len(texts), batch_size):
             batch = [(t[:max_chars] if t.strip() else " ") for t in texts[s:s + batch_size]]
-            resp = client.embeddings.create(model=model, input=batch)
+            resp = client.embeddings.create(model=model, input=batch, dimensions=dimensions)
             out.extend(d.embedding for d in sorted(resp.data, key=lambda d: d.index))
         return _normalize(out)
 

@@ -29,7 +29,7 @@ from usagemem.selection import select_usagemem, select_weights  # noqa: E402
 
 NEIGHBORS = (4, 8, 16, 32, 64, 128, 256, 512)
 LAMBDAS = (0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0)
-LOG_SHARES = (0.02, 0.05, 0.1, 0.2, 0.5, 1.0)
+LOG_SHARES = (0.02, 0.05, 0.1, 0.2, 0.4, 0.7, 1.0)
 VOTE_POWERS = (1.0, 2.0, 4.0, 8.0)
 READOUT_NAMES = ("set", "clause", "doc_sparse", "doc_dense")
 
